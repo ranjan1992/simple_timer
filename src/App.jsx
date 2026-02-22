@@ -1,30 +1,51 @@
-import { useRef } from "react";
-
+import { useState, useRef } from "react";
 const App = () => {
-  const inputRef = useRef(null); // Object --> {current:null} --> No Rerendering on updation
+  const timerRef = useRef(null);
 
-  const submit = () => {
-    inputRef.current.style.backgroundColor = "red";
-    inputRef.current.style.color = "white";
-    inputRef.current.setAttribute("placeholder", "Updated .......");
+  const [time, setTime] = useState(0);
+
+  const [isRunning, setIsRunning] = useState(false);
+
+  const toggleTimer = () => {
+    if (isRunning) {
+      // Clear interval to stop the timer
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    } else {
+      // Start Timer
+      timerRef.current = setInterval(() => {
+        setTime((prev) => prev + 1);
+      }, 1000);
+    }
+
+    setIsRunning(!isRunning);
+  };
+
+  const resetTimer = () => {
+    clearInterval(timerRef.current);
+    setIsRunning(false);
+    setTime(0);
+    timerRef.current = null;
   };
   return (
-    <div className="max-w-md mx-auto mt-10 p-6 bg-gray-100 rounded-lg shadow-lg text-center">
-      <h2 className="text-2xl font-bold mb-4">useRef Example</h2>
+    <div className="bg-gray-100 max-w-md flex flex-col justify-center items-center mx-auto mt-4 px-2 py-8">
+      <h2 className="text-6xl font-bold mb-2">⏳ Timer: {time}</h2>
 
-      <input
-        type="text"
-        placeholder="Type something....."
-        className="w-full p-2 border rounded-lg"
-        ref={inputRef}
-      />
+      <div className="flex gap-2 mt-6">
+        <button
+          className="bg-green-500 px-4 py-2 rounded-lg text-white hover:bg-green-700 transition duration-500 cursor-pointer"
+          onClick={toggleTimer}
+        >
+          {isRunning ? "Pause" : "Start"}
+        </button>
 
-      <button
-        onClick={submit}
-        className="mt-2 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
-      >
-        Submit
-      </button>
+        <button
+          className="bg-red-500 px-4 py-2 rounded-lg text-white hover:bg-red-700 transition duration-500 cursor-pointer"
+          onClick={resetTimer}
+        >
+          Reset
+        </button>
+      </div>
     </div>
   );
 };
